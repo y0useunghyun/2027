@@ -21,6 +21,35 @@ const BODY = [
   '..............................',
 ];
 
+const CHUBBY = [
+  '.....................................',
+  '.........wwwww..wwwww..wwwww.........',
+  '.........wwwwwwwwwwwwwwwwwww.........',
+  '....wwwwwwwwwwwwwwwwwwwwwwwwwwwww....',
+  '...wwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...',
+  '...wwwwww..wwwww..wwwww..wwwwwwwww...',
+  '...wwwww.wwwwww.wwwwww.wwwwwwwwwww...',
+  '.wwwwwwww..wwwww..wwwww..wwwwwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwww..wwwww..wwwww..wwwww..wwwwwwww.',
+  '.www.wwwwww.wwwwww.wwwwww.wwwwwwwwww.',
+  '.wwww..wwwww..wwwww..wwwww..wwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwwwwwww..wwwww..wwwww..wwwww..wwww.',
+  '.wwwwwww.wwwwww.wwwwww.wwwwww.wwwwww.',
+  '.wwwwwwww..wwwww..wwwww..wwwww..wwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwww..wwwww..wwwww..wwwww..wwwwwwww.',
+  '.www.wwwwww.wwwwww.wwwwww.wwwwwwwwww.',
+  '...ww..wwwww..wwwww..wwwww..wwwwww...',
+  '...wwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...',
+  '...wwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...',
+  '....wwwwwwwwwwwwwwwwwwwwwwwwwwwww....',
+  '.........wwwwwwwwwwwwwwwwwww.........',
+  '.........wwwww..wwwww..wwwww.........',
+  '.....................................',
+];
+
 const HEAD = [
   '...wwww.....',
   '..wwwwwww...',
@@ -94,7 +123,7 @@ const WIDTH = 195;
 const HEIGHT = 130;
 const DOT = 6;
 const FLEECE_LEFT = (WIDTH - FLEECE[0].length) / 2;
-const LIFT = 4;
+const LIFT = 7;
 const FLEECE_TOP = (HEIGHT - FLEECE.length) / 2 - LIFT;
 const GREETING_LEFT = Math.floor((WIDTH - GREETING[0].length) / 2);
 const GREETING_TOP = Math.floor((HEIGHT - GREETING.length) / 2) - LIFT;
@@ -111,10 +140,10 @@ const FLOCK_HOP_CHANCE = 0.03;
 
 const FIRST_FLOCK = [
   { x: 33, ground: FLEECE_TOP + 1, hop: 0, stride: 0, onFleece: true },
-  { x: 104, ground: 116, hop: 0, stride: 3 },
-  { x: 145, ground: 116, hop: 0, stride: 6 },
+  { x: 93, ground: 118, hop: 0, stride: 3 },
+  { x: 134, ground: 118, hop: 0, stride: 6, chubby: true },
 ];
-const LOOP = 234;
+const LOOP = 240;
 const STROLL = 38;
 const TICK = 90;
 const QUIET_TICKS = { moving: 55, still: 22 };
@@ -137,26 +166,34 @@ const isCurl = (rows, x, y) => rows[y][x] === '.'
   && rows[y].slice(0, x).includes('w') && rows[y].slice(x).includes('w')
   && rows.slice(0, y).some((row) => row[x] === 'w') && rows.slice(y).some((row) => row[x] === 'w');
 
-const CURLY_BODY = BODY.map((row, y) => [...row].map((ink, x) => (isCurl(BODY, x, y) ? 'r' : ink)).join(''));
+const withCurls = (rows) =>
+  rows.map((row, y) => [...row].map((ink, x) => (isCurl(rows, x, y) ? 'r' : ink)).join(''));
+
+const CURLY_BODY = withCurls(BODY);
 
 const cutAround = (pen, rows, x, y) => rows.forEach((row, dy) =>
   [...row].forEach((ink, dx) => { if (ink !== '.') pen.clearRect(x + dx - 1, y + dy - 1, 3, 3); }));
 
 const drawPose = (body, head) => (legs, pose) => {
+  const wider = body[0].length - BODY[0].length;
+  const taller = body.length - BODY.length;
+  const height = SHEEP_HEIGHT + taller;
   const sprite = document.createElement('canvas');
-  sprite.width = SHEEP_WIDTH + 2;
-  sprite.height = SHEEP_HEIGHT + 1;
+  sprite.width = SHEEP_WIDTH + wider + 2;
+  sprite.height = height + 1;
   const pen = sprite.getContext('2d');
   pen.translate(1, 1);
   const top = 1 - (pose % 2);
   legs.forEach((shift, i) => {
-    dot(pen, 'k', LEG_X[i], top + 16, 2, 4);
-    dot(pen, 'k', LEG_X[i] + shift / 2, top + 20, 2, 3);
-    dot(pen, 'k', LEG_X[i] + shift, top + 23, 2, SHEEP_HEIGHT - top - 23 - (shift > 0 ? 1 : 0));
+    const x = LEG_X[i] + (i > 1 ? wider : 0);
+    const hip = top + taller + 16;
+    dot(pen, 'k', x, hip, 2, 4);
+    dot(pen, 'k', x + shift / 2, hip + 4, 2, 3);
+    dot(pen, 'k', x + shift, hip + 7, 2, height - hip - 7 - (shift > 0 ? 1 : 0));
   });
   stamp(pen, body, 0, top);
-  cutAround(pen, head, HEAD_X, top + 1);
-  stamp(pen, head, HEAD_X, top + 1);
+  cutAround(pen, head, HEAD_X + wider, top + 1);
+  stamp(pen, head, HEAD_X + wider, top + 1);
   return sprite;
 };
 
@@ -165,6 +202,7 @@ const swapped = (rows) => rows.map((row) => row
   .replace('krk', 'kwk'));
 
 const SPRITES = LEG_STEPS.map(drawPose(CURLY_BODY, HEAD));
+const CHUBBY_SPRITES = LEG_STEPS.map(drawPose(withCurls(CHUBBY), HEAD));
 const RED_SPRITES = LEG_STEPS.map(drawPose(swapped(CURLY_BODY), swapped(HEAD)));
 
 const strollAt = (beat) => {
@@ -173,8 +211,8 @@ const strollAt = (beat) => {
   return { shift: (left ? STROLL * 4 - along : along) - STROLL, left };
 };
 
-const edgeAt = (x, beat) =>
-  ((x + strollAt(beat).shift + SHEEP_WIDTH) % LOOP + LOOP) % LOOP - SHEEP_WIDTH;
+const edgeAt = (x, beat, width) =>
+  ((x + strollAt(beat).shift + width) % LOOP + LOOP) % LOOP - width;
 
 const sheepAt = (point, { beat, flock }) => ({
   x: Math.round(point.x - SHEEP_WIDTH / 2) - strollAt(beat).shift,
@@ -183,9 +221,8 @@ const sheepAt = (point, { beat, flock }) => ({
   stride: flock.length * 3 % 8,
 });
 
-const randomPoint = (flock) => {
+const randomPoint = () => {
   const x = Math.random() * WIDTH;
-  if (flock.length >= POLITE_FLOCK) return { x, y: Math.random() * HEIGHT };
   const above = FLEECE_TOP - SHEEP_HEIGHT / 2 - 1;
   const below = FLEECE_TOP + FLEECE.length + SHEEP_HEIGHT / 2 + 1;
   const y = Math.random() * (above + HEIGHT - below);
@@ -217,18 +254,21 @@ const drawFleece = () => {
 
 const FLEECE_LAYER = drawFleece();
 
-const drawSheep = ({ x, ground, hop, stride, onFleece }, beat) => {
+const drawSheep = ({ x, ground, hop, stride, onFleece, chubby }, beat) => {
+  const sprites = chubby ? CHUBBY_SPRITES : SPRITES;
+  const width = sprites[0].width - 2;
+  const height = sprites[0].height - 1;
   const floor = ground + (onFleece ? swayAt(beat) : 0);
   const { left } = strollAt(beat);
-  const walking = Math.floor((beat + stride) / 2) % SPRITES.length;
+  const walking = Math.floor((beat + stride) / 2) % sprites.length;
   const pose = hop ? 1 : walking;
   const lift = moving ? HOP[hop] : 0;
-  const edge = edgeAt(x, beat);
+  const edge = edgeAt(x, beat, width);
   card.save();
   card.scale(DOT, DOT);
-  card.translate(left ? edge + SHEEP_WIDTH : edge, floor - SHEEP_HEIGHT - lift);
+  card.translate(left ? edge + width : edge, floor - height - lift);
   card.scale(left ? -1 : 1, 1);
-  card.drawImage(SPRITES[moving ? pose : 0], -1, -1);
+  card.drawImage(sprites[moving ? pose : 0], -1, -1);
   card.restore();
 };
 
@@ -262,9 +302,9 @@ let scene = { beat: 0, flock: FIRST_FLOCK };
 const run = () => {
   if (moving) scene = next(scene);
   quiet += 1;
-  if (quiet >= (moving ? QUIET_TICKS.moving : QUIET_TICKS.still) && scene.flock.length < FULL_FLOCK) {
+  if (quiet >= (moving ? QUIET_TICKS.moving : QUIET_TICKS.still) && scene.flock.length < POLITE_FLOCK) {
     quiet = 0;
-    scene = add(scene, randomPoint(scene.flock));
+    scene = add(scene, randomPoint());
   }
   draw(scene);
 };
@@ -280,6 +320,7 @@ const pointOf = (event) => {
 
 document.querySelector('#card').addEventListener('click', (event) => {
   quiet = 0;
+  if (scene.flock.length >= FULL_FLOCK) return;
   scene = add(scene, pointOf(event));
   draw(scene);
 });
