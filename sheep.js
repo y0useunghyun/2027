@@ -1,0 +1,295 @@
+const BODY = [
+  '..............................',
+  '.........wwwww..wwwww.........',
+  '.........wwwwwwwwwwww.........',
+  '....wwwwwwwwwwwwwwwwwwwwww....',
+  '...wwwwww..wwwww..wwwwwwwww...',
+  '...wwwww.wwwwww.wwwwwwwwwww...',
+  '...wwwwww..wwwww..wwwwwwwww...',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwww..wwwww..wwwww..wwwwwwww.',
+  '.www.wwwwww.wwwwww.wwwwwwwwww.',
+  '.wwww..wwwww..wwwww..wwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwwwwwww..wwwww..wwwww..wwww.',
+  '...wwwww.wwwwww.wwwwww.wwww...',
+  '...wwwwww..wwwww..wwwww..ww...',
+  '...wwwwwwwwwwwwwwwwwwwwwwww...',
+  '....wwwwwwwwwwwwwwwwwwwwww....',
+  '.........wwwwwwwwwwww.........',
+  '.........wwwww..wwwww.........',
+  '..............................',
+];
+
+const HEAD = [
+  '...wwww.....',
+  '..wwwwwww...',
+  '..wwwwwkkk..',
+  'kk.wwwkkkkk.',
+  'kkk.kkkwkkkk',
+  '.kk.kkkkkkkk',
+  '....kkkkkkk.',
+  '.....kkkkk..',
+];
+
+const GREETING = [
+  '...w...w.w....www..w.w........w.......w.......wwwwww...w....www....w.......w....w...w.....wwwww.......w...w.w.....wwwww...',
+  '...w...w.w.........w.w........wwwwwwwww.......w....w...w...w...w...w.......w....w...w....w.....w......w...w.w....w.....w..',
+  '...w...w.w..wwwwwwww.w........w.......w.......w....w...ww.w.....w..w.......wwwwww...ww..w.......w.....w...w.w...w.......w.',
+  '...w...w.w.........w.w........wwwwwwwww.......w....w...w..w.....w..w.......w....w...w...w.......w.....w...w.w...w.......w.',
+  '...w...w.w....www..w.w............w...........w....w...w..w.....w..w.......w....w...w...w.......w.....w.www.w...w.......w.',
+  '..w.w..www...w...w.www.......wwwwwwwwwww......wwwwww...w..w.....w..w.......wwwwww...w....w.....w.....w.w..w.w....w.....w..',
+  '..w.w..w.w...w...w.w.w...............................w....w.....w..w......................wwwww......w.w..w.w.....wwwww...',
+  '.w...w.w.w...w...w.w.w........wwwwwwwww........w...wwwww..w.....w..w........wwwwwwwww...............w...w.w.w.....w...w...',
+  '.w...w.w.w...w...w.w.w................w........w....www....w...w...w........w.......................w...w.w.w.....w...w...',
+  'w.....ww.w....www..w.w................w........w...w...w....www....w........w..........wwwwwwwwwww.w.....ww.w..wwwwwwwwwww',
+  '.......w.w.........w.w................w........wwww.www............w........wwwwwwwww.....................w.w.............',
+];
+
+const FLEECE = [
+  '.............................................................................................................................................',
+  '...............wwwww....................wwwwwwww....................wwwww....................wwwwwwww....................wwwww...............',
+  '.............wwwwwwwww.................wwwwwwwwww......wwwww......wwwwwwwww.................wwwwwwwwww......wwwww......wwwwwwwww.............',
+  '...........wwwwwwwwwwwww....wwwwww...wwwwwwwwwwwwww..wwwwwwwww..wwwwwwwwwwwww....wwwwww...wwwwwwwwwwwwww..wwwwwwwww..wwwwwwwwwwwww...........',
+  '..........wwwwwwwwwwwwwww.wwwwwwwww.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.wwwwwwwww.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..........',
+  '..........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..........',
+  '.........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.........',
+  '.........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.........',
+  '........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww........',
+  '........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww........',
+  '........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww........',
+  '......wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww......',
+  '....wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww....',
+  '...wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...',
+  '...wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...',
+  '..wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.',
+  '..wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..',
+  '...wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...',
+  '...wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...',
+  '....wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww....',
+  '......wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww......',
+  '........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww........',
+  '........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww........',
+  '........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww........',
+  '........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww........',
+  '.........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.........',
+  '.........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.........',
+  '..........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..wwwwwwwww.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww..wwwwwwwww.wwwwwwwwwwwwwww..........',
+  '...........wwwwwwwwwwwww..wwwwwwwww...wwwwwwwwwwww....wwwwww....wwwwwwwwwwwww..wwwwwwwww...wwwwwwwwwwww....wwwwww....wwwwwwwwwwwww...........',
+  '............wwwwwwwwwww.....wwwww......wwwwwwwwww................wwwwwwwwwww.....wwwww......wwwwwwwwww................wwwwwwwwwww............',
+  '..............wwwwwww.....................wwww.....................wwwwwww.....................wwww.....................wwwwwww..............',
+  '.............................................................................................................................................',
+];
+
+const INK = { r: '#e60012', k: '#000', w: '#fff' };
+const WIDTH = 195;
+const HEIGHT = 130;
+const DOT = 6;
+const FLEECE_LEFT = (WIDTH - FLEECE[0].length) / 2;
+const FLEECE_TOP = (HEIGHT - FLEECE.length) / 2;
+const GREETING_LEFT = Math.floor((WIDTH - GREETING[0].length) / 2);
+const GREETING_TOP = Math.floor((HEIGHT - GREETING.length) / 2);
+const FLEECE_SWAY = [0, -1, 0, 1];
+const SWAY_TICKS = 8;
+
+const SHEEP_WIDTH = 36;
+const SHEEP_HEIGHT = 27;
+const HEAD_X = 24;
+const LEG_X = [6, 10, 18, 22];
+const LEG_STEPS = [[0, 0, 0, 0], [2, -2, -2, 2], [0, 0, 0, 0], [-2, 2, 2, -2]];
+const HOP = [0, 2, 4, 5, 5, 4, 2];
+const FLOCK_HOP_CHANCE = 0.03;
+
+const HOME = { x: (WIDTH - SHEEP_WIDTH) / 2, ground: FLEECE_TOP + 1, onFleece: true };
+const LOOP = 234;
+const STROLL = 38;
+const TICK = 90;
+const QUIET_TICKS = { moving: 55, still: 22 };
+const POLITE_FLOCK = 20;
+const FULL_FLOCK = 120;
+
+const canvas = document.querySelector('#card canvas');
+const card = canvas.getContext('2d');
+card.imageSmoothingEnabled = false;
+
+const dot = (pen, ink, x, y, w = 1, h = 1) => {
+  pen.fillStyle = INK[ink];
+  pen.fillRect(x, y, w, h);
+};
+
+const stamp = (pen, rows, x, y) => rows.forEach((row, dy) =>
+  [...row].forEach((ink, dx) => { if (ink !== '.') dot(pen, ink, x + dx, y + dy); }));
+
+const isCurl = (rows, x, y) => rows[y][x] === '.'
+  && rows[y].slice(0, x).includes('w') && rows[y].slice(x).includes('w')
+  && rows.slice(0, y).some((row) => row[x] === 'w') && rows.slice(y).some((row) => row[x] === 'w');
+
+const CURLY_BODY = BODY.map((row, y) => [...row].map((ink, x) => (isCurl(BODY, x, y) ? 'r' : ink)).join(''));
+
+const cutAround = (pen, rows, x, y) => rows.forEach((row, dy) =>
+  [...row].forEach((ink, dx) => { if (ink !== '.') pen.clearRect(x + dx - 1, y + dy - 1, 3, 3); }));
+
+const drawPose = (body, head) => (legs, pose) => {
+  const sprite = document.createElement('canvas');
+  sprite.width = SHEEP_WIDTH + 2;
+  sprite.height = SHEEP_HEIGHT + 1;
+  const pen = sprite.getContext('2d');
+  pen.translate(1, 1);
+  const top = 1 - (pose % 2);
+  legs.forEach((shift, i) => {
+    dot(pen, 'k', LEG_X[i], top + 16, 2, 4);
+    dot(pen, 'k', LEG_X[i] + shift / 2, top + 20, 2, 3);
+    dot(pen, 'k', LEG_X[i] + shift, top + 23, 2, SHEEP_HEIGHT - top - 23 - (shift > 0 ? 1 : 0));
+  });
+  stamp(pen, body, 0, top);
+  cutAround(pen, head, HEAD_X, top + 1);
+  stamp(pen, head, HEAD_X, top + 1);
+  return sprite;
+};
+
+const swapped = (rows) => rows.map((row) => row
+  .replace(/[wr]/g, (ink) => (ink === 'w' ? 'r' : 'w'))
+  .replace('krk', 'kwk'));
+
+const SPRITES = LEG_STEPS.map(drawPose(CURLY_BODY, HEAD));
+const RED_SPRITES = LEG_STEPS.map(drawPose(swapped(CURLY_BODY), swapped(HEAD)));
+
+const strollAt = (beat) => {
+  const along = (beat + STROLL) % (STROLL * 4);
+  const left = along >= STROLL * 2;
+  return { shift: (left ? STROLL * 4 - along : along) - STROLL, left };
+};
+
+const edgeAt = (x, beat) =>
+  ((x + strollAt(beat).shift + SHEEP_WIDTH) % LOOP + LOOP) % LOOP - SHEEP_WIDTH;
+
+const sheepAt = (point, { beat, flock }) => ({
+  x: Math.round(point.x - SHEEP_WIDTH / 2) - strollAt(beat).shift,
+  ground: Math.round(point.y + SHEEP_HEIGHT / 2),
+  hop: 0,
+  stride: flock.length * 3 % 8,
+});
+
+const randomPoint = (flock) => {
+  const x = Math.random() * WIDTH;
+  if (flock.length >= POLITE_FLOCK) return { x, y: Math.random() * HEIGHT };
+  const above = FLEECE_TOP - SHEEP_HEIGHT / 2 - 1;
+  const below = FLEECE_TOP + FLEECE.length + SHEEP_HEIGHT / 2 + 1;
+  const y = Math.random() * (above + HEIGHT - below);
+  return { x, y: y < above ? y : y - above + below };
+};
+
+const add = (scene, point) => ({ ...scene, flock: [...scene.flock, sheepAt(point, scene)] });
+
+const next = ({ beat, flock }) => ({
+  beat: beat + 1,
+  flock: flock.map((sheep) => {
+    const hopping = sheep.hop > 0 || Math.random() < FLOCK_HOP_CHANCE / flock.length;
+    return { ...sheep, hop: hopping ? (sheep.hop + 1) % HOP.length : 0 };
+  }),
+});
+
+const swayAt = (beat) => FLEECE_SWAY[Math.floor(beat / SWAY_TICKS) % FLEECE_SWAY.length];
+
+const drawFleece = () => {
+  const layer = document.createElement('canvas');
+  layer.width = WIDTH * DOT;
+  layer.height = HEIGHT * DOT;
+  const pen = layer.getContext('2d');
+  pen.scale(DOT, DOT);
+  stamp(pen, FLEECE, FLEECE_LEFT, FLEECE_TOP);
+  stamp(pen, GREETING.map((row) => row.replaceAll('w', 'r')), GREETING_LEFT, GREETING_TOP);
+  return layer;
+};
+
+const FLEECE_LAYER = drawFleece();
+
+const drawSheep = ({ x, ground, hop, stride, onFleece }, beat) => {
+  const floor = ground + (onFleece ? swayAt(beat) : 0);
+  const { left } = strollAt(beat);
+  const walking = Math.floor((beat + stride) / 2) % SPRITES.length;
+  const pose = hop ? 1 : walking;
+  const lift = moving ? HOP[hop] : 0;
+  const edge = edgeAt(x, beat);
+  card.save();
+  card.scale(DOT, DOT);
+  card.translate(left ? edge + SHEEP_WIDTH : edge, floor - SHEEP_HEIGHT - lift);
+  card.scale(left ? -1 : 1, 1);
+  card.drawImage(SPRITES[moving ? pose : 0], -1, -1);
+  card.restore();
+};
+
+const toggle = document.querySelector('#toggle');
+const toggleCanvas = toggle.querySelector('canvas');
+const togglePen = toggleCanvas.getContext('2d');
+togglePen.imageSmoothingEnabled = false;
+
+const drawToggle = (beat) => {
+  const { left } = strollAt(beat);
+  togglePen.clearRect(0, 0, toggleCanvas.width, toggleCanvas.height);
+  togglePen.save();
+  togglePen.scale(DOT, DOT);
+  togglePen.translate(left ? SHEEP_WIDTH : 0, 0);
+  togglePen.scale(left ? -1 : 1, 1);
+  togglePen.drawImage(RED_SPRITES[moving ? Math.floor(beat / 2) % RED_SPRITES.length : 0], -1, -1);
+  togglePen.restore();
+};
+
+const draw = ({ beat, flock }) => {
+  dot(card, 'r', 0, 0, WIDTH * DOT, HEIGHT * DOT);
+  card.drawImage(FLEECE_LAYER, 0, swayAt(beat) * DOT);
+  flock.forEach((sheep) => drawSheep(sheep, beat));
+  drawToggle(beat);
+};
+
+let moving = false;
+let quiet = 0;
+let scene = { beat: 0, flock: [{ ...HOME, hop: 0, stride: 0 }] };
+
+const run = () => {
+  if (moving) scene = next(scene);
+  quiet += 1;
+  if (quiet >= (moving ? QUIET_TICKS.moving : QUIET_TICKS.still) && scene.flock.length < FULL_FLOCK) {
+    quiet = 0;
+    scene = add(scene, randomPoint(scene.flock));
+  }
+  draw(scene);
+};
+
+const pointOf = (event) => {
+  if (event.detail === 0) return { x: WIDTH / 2, y: HEIGHT / 2 };
+  const box = canvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - box.left) / box.width * WIDTH,
+    y: (event.clientY - box.top) / box.height * HEIGHT,
+  };
+};
+
+document.querySelector('#card').addEventListener('click', (event) => {
+  quiet = 0;
+  scene = add(scene, pointOf(event));
+  draw(scene);
+});
+
+const label = () => {
+  toggle.setAttribute('aria-label', moving ? '양 멈추기' : '양 움직이기');
+};
+
+toggle.addEventListener('click', () => {
+  moving = !moving;
+  quiet = 0;
+  label();
+  draw(scene);
+});
+
+label();
+draw(scene);
+setInterval(run, TICK);

@@ -1,0 +1,55 @@
+body {
+  margin: 2rem;
+  font-family: "jjjgothic", sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.7;
+}
+
+header {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+}
+
+a {
+  text-underline-offset: 0.16em;
+}
+
+main {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+main div {
+  position: relative;
+  width: min(585px, 100vw - 2.5rem, 150dvh - 12rem);
+}
+
+#card {
+  display: block;
+  width: 100%;
+}
+
+#toggle {
+  position: absolute;
+  right: 3%;
+  bottom: 100%;
+  box-sizing: content-box;
+  width: calc(100% * 24 / 195);
+  padding: 0.75rem 0.75rem 0;
+}
