@@ -94,9 +94,10 @@ const WIDTH = 195;
 const HEIGHT = 130;
 const DOT = 6;
 const FLEECE_LEFT = (WIDTH - FLEECE[0].length) / 2;
-const FLEECE_TOP = (HEIGHT - FLEECE.length) / 2;
+const LIFT = 4;
+const FLEECE_TOP = (HEIGHT - FLEECE.length) / 2 - LIFT;
 const GREETING_LEFT = Math.floor((WIDTH - GREETING[0].length) / 2);
-const GREETING_TOP = Math.floor((HEIGHT - GREETING.length) / 2);
+const GREETING_TOP = Math.floor((HEIGHT - GREETING.length) / 2) - LIFT;
 const FLEECE_SWAY = [0, -1, 0, 1];
 const SWAY_TICKS = 8;
 
@@ -108,7 +109,11 @@ const LEG_STEPS = [[0, 0, 0, 0], [2, -2, -2, 2], [0, 0, 0, 0], [-2, 2, 2, -2]];
 const HOP = [0, 2, 4, 5, 5, 4, 2];
 const FLOCK_HOP_CHANCE = 0.03;
 
-const HOME = { x: (WIDTH - SHEEP_WIDTH) / 2, ground: FLEECE_TOP + 1, onFleece: true };
+const FIRST_FLOCK = [
+  { x: 33, ground: FLEECE_TOP + 1, hop: 0, stride: 0, onFleece: true },
+  { x: 104, ground: 116, hop: 0, stride: 3 },
+  { x: 145, ground: 116, hop: 0, stride: 6 },
+];
 const LOOP = 234;
 const STROLL = 38;
 const TICK = 90;
@@ -252,7 +257,7 @@ const draw = ({ beat, flock }) => {
 
 let moving = false;
 let quiet = 0;
-let scene = { beat: 0, flock: [{ ...HOME, hop: 0, stride: 0 }] };
+let scene = { beat: 0, flock: FIRST_FLOCK };
 
 const run = () => {
   if (moving) scene = next(scene);
