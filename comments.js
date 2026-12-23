@@ -17,6 +17,7 @@ const SERVER = {
 const NEWEST = 300;
 const MAX_LENGTH = 40;
 const EDGE = 12;
+const FAINT = '#949494';
 const NEARBY = 12;
 
 const main = document.querySelector('main');
@@ -25,10 +26,10 @@ const form = document.querySelector('#write');
 const field = form.querySelector('textarea');
 const sender = form.querySelector('button');
 const invite = document.querySelector('#invite');
-const obstacles = [invite, toggle, canvas];
+const hide = document.querySelector('#hide');
+const obstacles = [invite, hide, toggle, canvas];
 
-const blackSheep = (() => {
-  const sprite = drawPose(BLACK_BODY, BLACK_HEAD)(LEG_STEPS[0], 0);
+const enlarge = (sprite) => {
   const large = document.createElement('canvas');
   large.width = sprite.width * DOT;
   large.height = sprite.height * DOT;
@@ -36,7 +37,30 @@ const blackSheep = (() => {
   pen.imageSmoothingEnabled = false;
   pen.drawImage(sprite, 0, 0, large.width, large.height);
   return large.toDataURL();
-})();
+};
+
+const outlineOf = (sprite) => {
+  const { width, height } = sprite;
+  const { data } = sprite.getContext('2d').getImageData(0, 0, width, height);
+  const isFilled = (x, y) => x >= 0 && y >= 0 && x < width && y < height
+    && data[(y * width + x) * 4 + 3] > 0;
+  const line = document.createElement('canvas');
+  line.width = width;
+  line.height = height;
+  const pen = line.getContext('2d');
+  pen.fillStyle = FAINT;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const isInside = [[-1, 0], [1, 0], [0, -1], [0, 1]].every(([dx, dy]) => isFilled(x + dx, y + dy));
+      if (isFilled(x, y) && !isInside) pen.fillRect(x, y, 1, 1);
+    }
+  }
+  return line;
+};
+
+const standing = drawPose(BLACK_BODY, BLACK_HEAD)(LEG_STEPS[0], 0);
+const blackSheep = enlarge(standing);
+const emptySheep = enlarge(outlineOf(standing));
 
 const isComment = (item) => typeof item?.text === 'string' && item.text.length <= MAX_LENGTH
   && [item.u, item.v].every((place) => place >= 0 && place <= 1);
@@ -126,6 +150,8 @@ const placeForm = (place) => {
     field.style.height = '0';
     field.style.height = `${field.scrollHeight}px`;
   }
+  const small = Number(getComputedStyle(field).getPropertyValue('--small'));
+  field.style.marginTop = `${field.offsetHeight * (small - 1)}px`;
   const view = viewSize();
   const taken = [...fixedBoxes(), ...flock.map(({ node }) => node.getBoundingClientRect())];
   const { x, y } = spotFor(form, place, sender, taken);
@@ -180,13 +206,21 @@ const write = (place) => {
 };
 
 main.addEventListener('click', (event) => {
-  if (event.target !== main || sending) return;
+  if (event.target !== main || sending || document.body.classList.contains('quiet')) return;
   const view = viewSize();
   write({ u: clamp(event.clientX / view.width, 0, 1), v: clamp(event.clientY / view.height, 0, 1) });
 });
 
 invite.addEventListener('click', () => {
   if (!sending) write({ u: Math.random(), v: Math.random() });
+});
+
+hide.addEventListener('click', () => {
+  if (sending) return;
+  cancel();
+  const quiet = document.body.classList.toggle('quiet');
+  hide.setAttribute('aria-label', quiet ? '검은 양 다시 보기' : '검은 양 숨기기');
+  hide.querySelector('img').src = quiet ? emptySheep : blackSheep;
 });
 
 form.addEventListener('submit', async (event) => {
@@ -224,7 +258,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !sending) cancel();
 });
 
-[sender, invite].forEach((button) => { button.querySelector('img').src = blackSheep; });
+[sender, invite, hide].forEach((button) => { button.querySelector('img').src = blackSheep; });
 store.load()
   .then((comments) => comments.filter(isComment).forEach(join))
   .catch((error) => console.error('댓글을 불러오지 못했어요', error));
