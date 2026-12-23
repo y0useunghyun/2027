@@ -15,7 +15,6 @@ const SERVER = {
   key: 'sb_publishable_rZiIJYlKfHgohTgNeNciiA_aioE9Pq8',
 };
 const NEWEST = 300;
-const RESIDENT = { u: 0.2, v: 0.72, text: '그냥 양입니다' };
 const MAX_LENGTH = 40;
 const EDGE = 12;
 const NEARBY = 12;
@@ -226,7 +225,6 @@ document.addEventListener('keydown', (event) => {
 });
 
 [sender, invite].forEach((button) => { button.querySelector('img').src = blackSheep; });
-join(RESIDENT);
 store.load()
   .then((comments) => comments.filter(isComment).forEach(join))
   .catch((error) => console.error('댓글을 불러오지 못했어요', error));
