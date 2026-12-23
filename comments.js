@@ -1,0 +1,236 @@
+const BLACK_HEAD = [
+  '...kkkk.....',
+  '..kkkk......',
+  '...kk..kkk..',
+  'kk....kkkkk.',
+  'kkk.kkkwkkkk',
+  '.kk.kkkkkkkk',
+  '....kkkkkkk.',
+  '.....kkkkk..',
+];
+const BLACK_BODY = CURLY_BODY.map((row) => row.replaceAll('w', 'k').replaceAll('r', 'w'));
+const STORE_KEY = 'new-year-card-comments';
+const SERVER = {
+  url: 'https://moyujxduykmtvxjzexvy.supabase.co',
+  key: 'sb_publishable_rZiIJYlKfHgohTgNeNciiA_aioE9Pq8',
+};
+const NEWEST = 300;
+const RESIDENT = { u: 0.2, v: 0.72, text: '그냥 양입니다' };
+const MAX_LENGTH = 40;
+const EDGE = 12;
+const NEARBY = 12;
+
+const main = document.querySelector('main');
+const layer = document.querySelector('#comments');
+const form = document.querySelector('#write');
+const field = form.querySelector('textarea');
+const sender = form.querySelector('button');
+const invite = document.querySelector('#invite');
+const obstacles = [invite, toggle, canvas];
+
+const blackSheep = (() => {
+  const sprite = drawPose(BLACK_BODY, BLACK_HEAD)(LEG_STEPS[0], 0);
+  const large = document.createElement('canvas');
+  large.width = sprite.width * DOT;
+  large.height = sprite.height * DOT;
+  const pen = large.getContext('2d');
+  pen.imageSmoothingEnabled = false;
+  pen.drawImage(sprite, 0, 0, large.width, large.height);
+  return large.toDataURL();
+})();
+
+const isComment = (item) => typeof item?.text === 'string' && item.text.length <= MAX_LENGTH
+  && [item.u, item.v].every((place) => place >= 0 && place <= 1);
+
+const local = {
+  load: async () => {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    return Array.isArray(saved) ? saved : [];
+  },
+  add: async (comment) => {
+    localStorage.setItem(STORE_KEY, JSON.stringify([...await local.load(), comment]));
+  },
+};
+
+const ask = async (query, options = {}) => {
+  const response = await fetch(`${SERVER.url}/rest/v1/card_greetings${query}`, {
+    ...options,
+    headers: { apikey: SERVER.key, 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error(`댓글 서버 응답 ${response.status}`);
+  return response;
+};
+
+const remote = {
+  load: async () => {
+    const response = await ask(`?select=u,v,text&order=id.desc&limit=${NEWEST}`);
+    return (await response.json()).reverse();
+  },
+  add: async ({ u, v, text }) => {
+    await ask('', { method: 'POST', body: JSON.stringify({ u, v, text }) });
+  },
+};
+
+const store = SERVER.url ? remote : local;
+
+const clamp = (value, low, high) => Math.max(low, Math.min(value, Math.max(low, high)));
+
+const overlaps = (x, y, size, box) =>
+  x < box.right && x + size.width > box.left && y < box.bottom && y + size.height > box.top;
+
+const gapTo = ({ x, y }, box) =>
+  Math.hypot((box.left + box.right) / 2 - x, (box.top + box.bottom) / 2 - y);
+
+const freeSpot = (wanted, size, view, boxes) => {
+  const fit = ({ x, y }) => ({
+    x: clamp(x, EDGE, view.width - size.width - EDGE),
+    y: clamp(y, EDGE, view.height - size.height - EDGE),
+  });
+  const start = fit(wanted);
+  const isFree = ({ x, y }) => !boxes.some((box) => overlaps(x, y, size, box));
+  if (isFree(start)) return start;
+  const near = [...boxes].sort((a, b) => gapTo(start, a) - gapTo(start, b)).slice(0, NEARBY);
+  const xs = [start.x, ...near.flatMap((box) => [box.left - size.width, box.right])];
+  const ys = [start.y, ...near.flatMap((box) => [box.top - size.height, box.bottom])];
+  const far = ({ x, y }) => Math.hypot(x - start.x, y - start.y);
+  return xs.flatMap((x) => ys.map((y) => fit({ x, y })))
+    .sort((a, b) => far(a) - far(b))
+    .find(isFree) ?? start;
+};
+
+const viewSize = () => ({ width: main.clientWidth, height: main.clientHeight });
+
+const fixedBoxes = () => obstacles.map((item) => item.getBoundingClientRect());
+
+const spotFor = (node, { u, v }, sheep, boxes) => {
+  const view = viewSize();
+  const size = { width: node.offsetWidth, height: node.offsetHeight };
+  const wanted = {
+    x: u * view.width - size.width / 2,
+    y: v * view.height - size.height + sheep.offsetHeight / 2,
+  };
+  return freeSpot(wanted, size, view, boxes);
+};
+
+const placeComment = ({ node, comment }, boxes) => {
+  const { x, y } = spotFor(node, comment, node.querySelector('img'), boxes);
+  node.style.left = `${x}px`;
+  node.style.top = `${y}px`;
+  node.classList.toggle('left', x + node.offsetWidth / 2 > viewSize().width / 2);
+  return node.getBoundingClientRect();
+};
+
+const placeForm = (place) => {
+  field.style.height = '';
+  if (field.value) {
+    field.style.height = '0';
+    field.style.height = `${field.scrollHeight}px`;
+  }
+  const view = viewSize();
+  const taken = [...fixedBoxes(), ...flock.map(({ node }) => node.getBoundingClientRect())];
+  const { x, y } = spotFor(form, place, sender, taken);
+  const seen = window.visualViewport ?? { offsetTop: 0, height: view.height };
+  const lowest = seen.offsetTop + seen.height - form.offsetHeight - EDGE;
+  form.style.left = `${x}px`;
+  form.style.top = `${clamp(y, seen.offsetTop, lowest)}px`;
+  form.classList.toggle('left', x + form.offsetWidth / 2 > view.width / 2);
+};
+
+let flock = [];
+let draft = null;
+let sending = false;
+
+const arrange = () => {
+  flock.reduce((boxes, member) => [...boxes, placeComment(member, boxes)], fixedBoxes());
+  if (draft) placeForm(draft);
+};
+
+const resized = new ResizeObserver(arrange);
+
+const cancel = () => {
+  draft = null;
+  form.hidden = true;
+  form.reset();
+};
+
+const join = (comment) => {
+  const node = document.createElement('p');
+  const words = document.createElement('span');
+  const image = document.createElement('img');
+  words.textContent = comment.text;
+  image.src = blackSheep;
+  image.alt = '';
+  node.append(words, image);
+  layer.append(node);
+  const member = { node, comment };
+  placeComment(member, [...fixedBoxes(), ...flock.map((other) => other.node.getBoundingClientRect())]);
+  flock = [...flock, member];
+  resized.observe(node);
+};
+
+const write = (place) => {
+  const typed = field.value;
+  cancel();
+  draft = place;
+  field.value = typed;
+  form.hidden = false;
+  arrange();
+  field.setCustomValidity('');
+  field.focus({ preventScroll: true });
+};
+
+main.addEventListener('click', (event) => {
+  if (event.target !== main || sending) return;
+  const view = viewSize();
+  write({ u: clamp(event.clientX / view.width, 0, 1), v: clamp(event.clientY / view.height, 0, 1) });
+});
+
+invite.addEventListener('click', () => {
+  if (!sending) write({ u: Math.random(), v: Math.random() });
+});
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const text = field.value.replace(/\s+/g, ' ').trim();
+  if (!text || !draft || sending) return;
+  const comment = { ...draft, text };
+  sending = true;
+  field.setCustomValidity('');
+  try {
+    await store.add(comment);
+    cancel();
+    join(comment);
+  } catch (error) {
+    console.error('댓글을 남기지 못했어요', error);
+    field.setCustomValidity('남기지 못했어요. 다시 눌러 주세요.');
+    field.reportValidity();
+  } finally {
+    sending = false;
+  }
+});
+
+field.addEventListener('input', () => {
+  field.setCustomValidity('');
+  if (draft) placeForm(draft);
+});
+
+field.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  form.requestSubmit();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !sending) cancel();
+});
+
+[sender, invite].forEach((button) => { button.querySelector('img').src = blackSheep; });
+join(RESIDENT);
+store.load()
+  .then((comments) => comments.filter(isComment).forEach(join))
+  .catch((error) => console.error('댓글을 불러오지 못했어요', error));
+window.addEventListener('resize', arrange);
+['resize', 'scroll'].forEach((type) => window.visualViewport?.addEventListener(type, () => {
+  if (draft) placeForm(draft);
+}));

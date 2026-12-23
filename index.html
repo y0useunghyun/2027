@@ -13,7 +13,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:url" content="https://youseunghyun.com/2027/">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?2">
   <script>
     (function(d) {
       var config = {
@@ -27,9 +27,6 @@
 </head>
 
 <body>
-  <header>
-    <a href="https://youseunghyun.com/work.html">뒤로</a>
-  </header>
   <main>
     <div>
       <button type="button" id="toggle" aria-label="양 움직이기">
@@ -40,7 +37,15 @@
       </button>
     </div>
   </main>
+  <button type="button" id="invite" class="left"><span>하고 싶은 말을<br>남겨주세요!</span><img alt=""></button>
+  <section id="comments" aria-label="남긴 인사" aria-live="polite">
+    <form id="write" hidden novalidate>
+      <textarea maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="하고 싶은 말" placeholder="하고 싶은 말을&#10;남겨주세요!"></textarea>
+      <button aria-label="남기기"><img alt=""></button>
+    </form>
+  </section>
   <script src="sheep.js"></script>
+  <script src="comments.js?1"></script>
 </body>
 
 </html>
