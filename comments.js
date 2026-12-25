@@ -19,6 +19,13 @@ const MAX_LENGTH = 40;
 const EDGE = 12;
 const FAINT = '#949494';
 const NEARBY = 12;
+const STAGE = { width: 1440, height: 900 };
+const CARD_WIDTH = 585;
+const PHONE_MARGIN = 20;
+const CORNERS = [
+  { left: 0, top: 0, right: 150, bottom: 150 },
+  { left: 1330, top: 0, right: 1440, bottom: 100 },
+];
 
 const main = document.querySelector('main');
 const layer = document.querySelector('#comments');
@@ -27,7 +34,8 @@ const field = form.querySelector('textarea');
 const sender = form.querySelector('button');
 const invite = document.querySelector('#invite');
 const hide = document.querySelector('#hide');
-const obstacles = [invite, hide, toggle, canvas];
+const stage = document.querySelector('#stage');
+const obstacles = [toggle, collie, canvas];
 
 const enlarge = (sprite) => {
   const large = document.createElement('canvas');
@@ -122,26 +130,41 @@ const freeSpot = (wanted, size, view, boxes) => {
     .find(isFree) ?? start;
 };
 
-const viewSize = () => ({ width: main.clientWidth, height: main.clientHeight });
+const scaleFor = ({ clientWidth: width, clientHeight: height }) => (width >= height
+  ? Math.min(width / STAGE.width, height / STAGE.height)
+  : Math.min(1, (width - PHONE_MARGIN * 2) / CARD_WIDTH));
 
-const fixedBoxes = () => obstacles.map((item) => item.getBoundingClientRect());
+const scaleNow = () => stage.getBoundingClientRect().width / STAGE.width;
+
+const boxOf = (node) => {
+  const scale = scaleNow();
+  const origin = stage.getBoundingClientRect();
+  const box = node.getBoundingClientRect();
+  return {
+    left: (box.left - origin.left) / scale,
+    right: (box.right - origin.left) / scale,
+    top: (box.top - origin.top) / scale,
+    bottom: (box.bottom - origin.top) / scale,
+  };
+};
+
+const fixedBoxes = () => [...CORNERS, ...obstacles.map(boxOf)];
 
 const spotFor = (node, { u, v }, sheep, boxes) => {
-  const view = viewSize();
   const size = { width: node.offsetWidth, height: node.offsetHeight };
   const wanted = {
-    x: u * view.width - size.width / 2,
-    y: v * view.height - size.height + sheep.offsetHeight / 2,
+    x: u * STAGE.width - size.width / 2,
+    y: v * STAGE.height - size.height + sheep.offsetHeight / 2,
   };
-  return freeSpot(wanted, size, view, boxes);
+  return freeSpot(wanted, size, STAGE, boxes);
 };
 
 const placeComment = ({ node, comment }, boxes) => {
   const { x, y } = spotFor(node, comment, node.querySelector('img'), boxes);
   node.style.left = `${x}px`;
   node.style.top = `${y}px`;
-  node.classList.toggle('left', x + node.offsetWidth / 2 > viewSize().width / 2);
-  return node.getBoundingClientRect();
+  node.classList.toggle('left', x + node.offsetWidth / 2 > STAGE.width / 2);
+  return boxOf(node);
 };
 
 const placeForm = (place) => {
@@ -150,16 +173,27 @@ const placeForm = (place) => {
     field.style.height = '0';
     field.style.height = `${field.scrollHeight}px`;
   }
-  const small = Number(getComputedStyle(field).getPropertyValue('--small'));
-  field.style.marginTop = `${field.offsetHeight * (small - 1)}px`;
-  const view = viewSize();
-  const taken = [...fixedBoxes(), ...flock.map(({ node }) => node.getBoundingClientRect())];
-  const { x, y } = spotFor(form, place, sender, taken);
-  const seen = window.visualViewport ?? { offsetTop: 0, height: view.height };
-  const lowest = seen.offsetTop + seen.height - form.offsetHeight - EDGE;
+  const { x, y } = spotFor(form, place, sender, [...fixedBoxes(), ...flock.map(({ node }) => boxOf(node))]);
+  const seen = window.visualViewport ?? { offsetTop: 0, height: main.clientHeight };
+  const scale = scaleNow();
+  const { top } = stage.getBoundingClientRect();
+  const highest = (seen.offsetTop - top) / scale;
+  const lowest = highest + seen.height / scale - form.offsetHeight - EDGE;
   form.style.left = `${x}px`;
-  form.style.top = `${clamp(y, seen.offsetTop, lowest)}px`;
-  form.classList.toggle('left', x + form.offsetWidth / 2 > view.width / 2);
+  form.style.top = `${clamp(y, highest, lowest)}px`;
+  form.classList.toggle('left', x + form.offsetWidth / 2 > STAGE.width / 2);
+};
+
+const showForm = () => {
+  const box = form.getBoundingClientRect();
+  if (box.left < EDGE) main.scrollLeft += box.left - EDGE;
+  if (box.right > main.clientWidth - EDGE) main.scrollLeft += box.right - main.clientWidth + EDGE;
+};
+
+const fitStage = () => {
+  const middle = (main.scrollLeft + main.clientWidth / 2) / main.scrollWidth;
+  document.body.style.setProperty('--scale', scaleFor(main));
+  main.scrollLeft = middle * main.scrollWidth - main.clientWidth / 2;
 };
 
 let flock = [];
@@ -189,7 +223,7 @@ const join = (comment) => {
   node.append(words, image);
   layer.append(node);
   const member = { node, comment };
-  placeComment(member, [...fixedBoxes(), ...flock.map((other) => other.node.getBoundingClientRect())]);
+  placeComment(member, [...fixedBoxes(), ...flock.map((other) => boxOf(other.node))]);
   flock = [...flock, member];
   resized.observe(node);
 };
@@ -201,14 +235,16 @@ const write = (place) => {
   field.value = typed;
   form.hidden = false;
   arrange();
+  showForm();
   field.setCustomValidity('');
   field.focus({ preventScroll: true });
 };
 
 main.addEventListener('click', (event) => {
-  if (event.target !== main || sending || document.body.classList.contains('quiet')) return;
-  const view = viewSize();
-  write({ u: clamp(event.clientX / view.width, 0, 1), v: clamp(event.clientY / view.height, 0, 1) });
+  const isBackground = [main, stage, stage.parentElement].includes(event.target);
+  if (!isBackground || sending || document.body.classList.contains('quiet')) return;
+  const { left, top, width, height } = stage.getBoundingClientRect();
+  write({ u: clamp((event.clientX - left) / width, 0, 1), v: clamp((event.clientY - top) / height, 0, 1) });
 });
 
 invite.addEventListener('click', () => {
@@ -259,10 +295,15 @@ document.addEventListener('keydown', (event) => {
 });
 
 [sender, invite, hide].forEach((button) => { button.querySelector('img').src = blackSheep; });
+fitStage();
+main.scrollLeft = (main.scrollWidth - main.clientWidth) / 2;
 store.load()
   .then((comments) => comments.filter(isComment).forEach(join))
   .catch((error) => console.error('댓글을 불러오지 못했어요', error));
-window.addEventListener('resize', arrange);
+window.addEventListener('resize', () => {
+  fitStage();
+  arrange();
+});
 ['resize', 'scroll'].forEach((type) => window.visualViewport?.addEventListener(type, () => {
   if (draft) placeForm(draft);
 }));
