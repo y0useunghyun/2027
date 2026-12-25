@@ -12,6 +12,12 @@ main {
   scrollbar-width: none;
 }
 
+main,
+#invite,
+#hide {
+  translate: 0 var(--lift, 0);
+}
+
 main::-webkit-scrollbar {
   display: none;
 }
@@ -169,6 +175,12 @@ canvas {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  main,
+  #invite,
+  #hide {
+    transition: translate .25s ease-out;
+  }
+
   #invite {
     --dot: calc(72px * var(--scale) / 38);
     animation: sway 2.4s step-end infinite;

@@ -167,6 +167,17 @@ const placeComment = ({ node, comment }, boxes) => {
   return boxOf(node);
 };
 
+const lift = (distance) => document.body.style.setProperty('--lift', `${distance}px`);
+
+const liftFor = (y) => {
+  const seen = window.visualViewport ?? { offsetTop: 0, height: main.clientHeight };
+  const scale = scaleNow();
+  const top = stage.parentElement.offsetTop + y * scale;
+  const highest = seen.offsetTop + EDGE;
+  const lowest = seen.offsetTop + seen.height - form.offsetHeight * scale - EDGE;
+  lift(clamp(top, highest, lowest) - top);
+};
+
 const placeForm = (place) => {
   field.style.height = '';
   if (field.value) {
@@ -174,13 +185,9 @@ const placeForm = (place) => {
     field.style.height = `${field.scrollHeight}px`;
   }
   const { x, y } = spotFor(form, place, sender, [...fixedBoxes(), ...flock.map(({ node }) => boxOf(node))]);
-  const seen = window.visualViewport ?? { offsetTop: 0, height: main.clientHeight };
-  const scale = scaleNow();
-  const { top } = stage.getBoundingClientRect();
-  const highest = (seen.offsetTop - top) / scale;
-  const lowest = highest + seen.height / scale - form.offsetHeight - EDGE;
   form.style.left = `${x}px`;
-  form.style.top = `${clamp(y, highest, lowest)}px`;
+  form.style.top = `${y}px`;
+  liftFor(y);
   form.classList.toggle('left', x + form.offsetWidth / 2 > STAGE.width / 2);
 };
 
@@ -211,6 +218,7 @@ const cancel = () => {
   draft = null;
   form.hidden = true;
   form.reset();
+  lift(0);
 };
 
 const join = (comment) => {
