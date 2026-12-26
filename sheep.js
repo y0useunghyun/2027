@@ -364,7 +364,6 @@ const draw = ({ beat, flock }) => {
 
 let moving = false;
 let chase = null;
-let isEmptied = false;
 let quiet = 0;
 let scene = { beat: 0, flock: FIRST_FLOCK };
 
@@ -424,7 +423,7 @@ colliePen.drawImage(inked(COLLIE_SPRITES[0]), -1, SHEEP_HEIGHT - COLLIE_HEIGHT -
 
 const endChase = () => {
   chase = null;
-  isEmptied = true;
+  quiet = 0;
   scene = { ...scene, flock: [] };
   collie.classList.remove('away');
 };
@@ -444,7 +443,7 @@ const run = () => {
   }
   if (moving) scene = next(scene);
   quiet += 1;
-  if (!isEmptied && quiet >= (moving ? QUIET_TICKS.moving : QUIET_TICKS.still) && scene.flock.length < POLITE_FLOCK) {
+  if (quiet >= (moving ? QUIET_TICKS.moving : QUIET_TICKS.still) && scene.flock.length < POLITE_FLOCK) {
     quiet = 0;
     scene = add(scene, randomPoint());
   }
@@ -463,7 +462,6 @@ const pointOf = (event) => {
 document.querySelector('#card').addEventListener('click', (event) => {
   quiet = 0;
   if (chase || scene.flock.length >= FULL_FLOCK) return;
-  isEmptied = false;
   scene = add(scene, pointOf(event));
   draw(scene);
 });
