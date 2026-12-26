@@ -131,7 +131,7 @@ const freeSpot = (wanted, size, view, boxes) => {
 };
 
 const scaleFor = ({ clientWidth: width, clientHeight: height }) => (width >= height
-  ? Math.min(width / STAGE.width, height / STAGE.height)
+  ? Math.min(1, width / STAGE.width, height / STAGE.height)
   : Math.min(1, (width - PHONE_MARGIN * 2) / CARD_WIDTH));
 
 const scaleNow = () => stage.getBoundingClientRect().width / STAGE.width;

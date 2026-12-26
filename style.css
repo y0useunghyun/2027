@@ -1,5 +1,6 @@
 body {
   --scale: 1;
+  --text: 16px;
   margin: 0;
   font-family: "jjjgothic", sans-serif;
 }
@@ -96,7 +97,7 @@ canvas {
   align-items: center;
   margin: 0;
   color: inherit;
-  font: calc(16px * var(--scale))/1.5 "jjjgothic", sans-serif;
+  font: calc(var(--text) * var(--scale))/1.5 "jjjgothic", sans-serif;
   text-align: center;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -163,7 +164,7 @@ canvas {
   resize: none;
   overflow: hidden;
   color: inherit;
-  font: 16px/1.5 "jjjgothic", sans-serif;
+  font: var(--text)/1.5 "jjjgothic", sans-serif;
   text-align: center;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -172,6 +173,12 @@ canvas {
 #write textarea::placeholder {
   color: #949494;
   opacity: 1;
+}
+
+@media (orientation: landscape) and (pointer: fine) {
+  body {
+    --text: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
