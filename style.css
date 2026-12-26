@@ -10,6 +10,7 @@ main {
   inset: 0;
   display: grid;
   overflow: auto hidden;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -37,14 +38,14 @@ canvas {
 }
 
 #frame {
-  width: calc(1440px * var(--scale));
+  width: calc(2560px * var(--scale));
   height: calc(900px * var(--scale));
   margin: auto;
 }
 
 #stage {
   position: relative;
-  width: 1440px;
+  width: 2560px;
   height: 900px;
   transform: scale(var(--scale));
   transform-origin: 0 0;
@@ -53,7 +54,7 @@ canvas {
 #desk {
   position: absolute;
   top: 255px;
-  left: 427.5px;
+  left: 987.5px;
   width: 585px;
 }
 

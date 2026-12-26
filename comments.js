@@ -19,12 +19,14 @@ const MAX_LENGTH = 40;
 const EDGE = 12;
 const FAINT = '#949494';
 const NEARBY = 12;
-const STAGE = { width: 1440, height: 900 };
+const VIEW_WIDTH = 1440;
+const SIDE = 560;
+const STAGE = { width: VIEW_WIDTH + SIDE * 2, height: 900 };
 const CARD_WIDTH = 585;
 const PHONE_MARGIN = 20;
 const CORNERS = [
-  { left: 0, top: 0, right: 150, bottom: 150 },
-  { left: 1330, top: 0, right: 1440, bottom: 100 },
+  { left: 0, top: 0, right: SIDE + 150, bottom: 150 },
+  { left: SIDE + 1330, top: 0, right: STAGE.width, bottom: 100 },
 ];
 
 const main = document.querySelector('main');
@@ -71,7 +73,8 @@ const blackSheep = enlarge(standing);
 const emptySheep = enlarge(outlineOf(standing));
 
 const isComment = (item) => typeof item?.text === 'string' && item.text.length <= MAX_LENGTH
-  && [item.u, item.v].every((place) => place >= 0 && place <= 1);
+  && Math.abs(item.u - 0.5) <= STAGE.width / VIEW_WIDTH / 2 + 0.001
+  && item.v >= 0 && item.v <= 1;
 
 const local = {
   load: async () => {
@@ -131,7 +134,7 @@ const freeSpot = (wanted, size, view, boxes) => {
 };
 
 const scaleFor = ({ clientWidth: width, clientHeight: height }) => (width >= height
-  ? Math.min(1, width / STAGE.width, height / STAGE.height)
+  ? Math.min(1, width / VIEW_WIDTH, height / STAGE.height)
   : Math.min(1, (width - PHONE_MARGIN * 2) / CARD_WIDTH));
 
 const scaleNow = () => stage.getBoundingClientRect().width / STAGE.width;
@@ -153,7 +156,7 @@ const fixedBoxes = () => [...CORNERS, ...obstacles.map(boxOf)];
 const spotFor = (node, { u, v }, sheep, boxes) => {
   const size = { width: node.offsetWidth, height: node.offsetHeight };
   const wanted = {
-    x: u * STAGE.width - size.width / 2,
+    x: SIDE + u * VIEW_WIDTH - size.width / 2,
     y: v * STAGE.height - size.height + sheep.offsetHeight / 2,
   };
   return freeSpot(wanted, size, STAGE, boxes);
@@ -252,7 +255,8 @@ main.addEventListener('click', (event) => {
   const isBackground = [main, stage, stage.parentElement].includes(event.target);
   if (!isBackground || sending || document.body.classList.contains('quiet')) return;
   const { left, top, width, height } = stage.getBoundingClientRect();
-  write({ u: clamp((event.clientX - left) / width, 0, 1), v: clamp((event.clientY - top) / height, 0, 1) });
+  const x = clamp((event.clientX - left) / width, 0, 1) * STAGE.width;
+  write({ u: (x - SIDE) / VIEW_WIDTH, v: clamp((event.clientY - top) / height, 0, 1) });
 });
 
 invite.addEventListener('click', () => {
