@@ -302,6 +302,15 @@ field.addEventListener('keydown', (event) => {
   form.requestSubmit();
 });
 
+const sendOnLineBreak = (event) => {
+  if (!['insertLineBreak', 'insertParagraph'].includes(event.inputType)) return;
+  event.preventDefault();
+  form.requestSubmit();
+};
+['beforeinput', 'input'].forEach((type) => field.addEventListener(type, sendOnLineBreak));
+
+sender.addEventListener('mousedown', (event) => event.preventDefault());
+
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !sending) cancel();
 });
