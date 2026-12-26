@@ -37,6 +37,7 @@ const sender = form.querySelector('button');
 const invite = document.querySelector('#invite');
 const hide = document.querySelector('#hide');
 const stage = document.querySelector('#stage');
+const isTouch = window.matchMedia('(pointer: coarse)');
 const obstacles = [toggle, collie, canvas];
 
 const enlarge = (sprite) => {
@@ -200,8 +201,9 @@ const showForm = () => {
   if (box.right > main.clientWidth - EDGE) main.scrollLeft += box.right - main.clientWidth + EDGE;
 };
 
+let middle = 0.5;
+
 const fitStage = () => {
-  const middle = (main.scrollLeft + main.clientWidth / 2) / main.scrollWidth;
   document.body.style.setProperty('--scale', scaleFor(main));
   main.scrollLeft = middle * main.scrollWidth - main.clientWidth / 2;
 };
@@ -309,6 +311,11 @@ const sendOnLineBreak = (event) => {
 };
 ['beforeinput', 'input'].forEach((type) => field.addEventListener(type, sendOnLineBreak));
 
+field.addEventListener('blur', () => {
+  const isLeavingApp = document.activeElement === field || document.hidden;
+  if (isTouch.matches && !isLeavingApp) form.requestSubmit();
+});
+
 sender.addEventListener('mousedown', (event) => event.preventDefault());
 
 document.addEventListener('keydown', (event) => {
@@ -317,7 +324,9 @@ document.addEventListener('keydown', (event) => {
 
 [sender, invite, hide].forEach((button) => { button.querySelector('img').src = blackSheep; });
 fitStage();
-main.scrollLeft = (main.scrollWidth - main.clientWidth) / 2;
+main.addEventListener('scroll', () => {
+  middle = (main.scrollLeft + main.clientWidth / 2) / main.scrollWidth;
+});
 store.load()
   .then((comments) => comments.filter(isComment).forEach(join))
   .catch((error) => console.error('댓글을 불러오지 못했어요', error));
