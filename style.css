@@ -16,7 +16,8 @@ main {
 
 main,
 #invite,
-#hide {
+#hide,
+#envelope {
   translate: 0 var(--lift, 0);
 }
 
@@ -116,6 +117,44 @@ canvas {
   right: 1.5rem;
 }
 
+#envelope {
+  position: fixed;
+  right: .75rem;
+  bottom: 1.25rem;
+  padding: .75rem;
+}
+
+#envelope img {
+  display: block;
+  width: calc(72px * var(--scale) * 16 / 38);
+  min-width: 20px;
+  aspect-ratio: 16 / 11;
+}
+
+#film {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: #faf7f0;
+  outline: 0;
+  cursor: pointer;
+}
+
+#film::backdrop {
+  background: none;
+}
+
+#film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .quiet #invite,
 .quiet #comments {
   visibility: hidden;
@@ -176,6 +215,21 @@ canvas {
   opacity: 1;
 }
 
+@media (min-aspect-ratio: 9 / 16) {
+  #film {
+    background: #fff;
+  }
+
+  #film video {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    margin: auto;
+    height: min(70%, 640px);
+    aspect-ratio: 9 / 16;
+  }
+}
+
 @media (orientation: landscape) and (pointer: fine) {
   body {
     --text: 14px;
@@ -185,7 +239,8 @@ canvas {
 @media (prefers-reduced-motion: no-preference) {
   main,
   #invite,
-  #hide {
+  #hide,
+  #envelope {
     transition: translate .25s ease-out;
   }
 

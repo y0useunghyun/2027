@@ -27,6 +27,7 @@ const PHONE_MARGIN = 20;
 const CORNERS = [
   { left: 0, top: 0, right: SIDE + 150, bottom: 150 },
   { left: SIDE + 1330, top: 0, right: STAGE.width, bottom: 100 },
+  { left: SIDE + 1370, top: 840, right: STAGE.width, bottom: STAGE.height },
 ];
 
 const main = document.querySelector('main');
